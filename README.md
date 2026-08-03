@@ -27,4 +27,4 @@ reproducible; parallel execution uses `detectCores() - 1` workers.
 
 ## Archive
 
-Permanently archived on Zenodo: https://doi.org/10.5281/zenodo.18222401
+Permanently archived on Zenodo: https://doi.org/10.5281/zenodo.21773544
