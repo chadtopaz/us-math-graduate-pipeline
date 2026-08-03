@@ -1,6 +1,15 @@
+# R housekeeping
 .Rproj.user
 .Rhistory
 .RData
 .httr-oauth
-.DS_Store
 .quarto
+.DS_Store
+*.Rproj
+
+# not part of the public repository
+Lit Review/
+referee-reports/
+revision/
+manuscript/
+output/
