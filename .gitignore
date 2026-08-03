@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.httr-oauth
+.quarto
+.DS_Store
+*.Rproj
+Lit Review/
+referee-reports/
+revision/
+manuscript/
+output/
