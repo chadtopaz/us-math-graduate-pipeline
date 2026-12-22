@@ -15,8 +15,7 @@
 ##     0 = constant, 1 = linear, 2 = quadratic
 ## - Inflow term (lambda * SED temp-visa) is either off or on
 ## - Total models: 3 (gamma) * 3 (rho) * 2 (inflow) = 18
-## - Parallelized with furrr / future using detectCores()-1 (grid,
-##   hindcast, and robustness multistarts all run across workers)
+## - Parallelized with furrr / future when multiple cores are available
 ############################################################
 
 library(MASS)      # for mvrnorm, ginv
@@ -26,6 +25,10 @@ library(patchwork)
 library(furrr)
 library(parallel)
 library(mgcv)
+
+if (!dir.exists("output") && !dir.create("output")) {
+  stop("Unable to create output/ in the project directory.")
+}
 
 ############################################################
 ## 1. Read main pipeline data
@@ -115,11 +118,7 @@ param_defaults <- c(
   a_MP             = logit(0.25),
   b_MP             = 0,
   c_MP             = 0,
-  log_lambda_scale = log(1e-2)   # start lambda where the objective has
-                                 # numerical gradient signal; the profile
-                                 # fit is nearly flat in lambda, so a
-                                 # 1e-8 start leaves it stuck at its
-                                 # starting value
+  log_lambda_scale = log(1e-2)   # initial forcing coefficient on the log scale
 )
 
 param_start <- param_defaults
@@ -492,7 +491,8 @@ model_grid <- expand_grid(
 
 cat("Total models to fit:", nrow(model_grid), "\n")  # should be 18
 
-plan(multisession, workers = max(1, detectCores() - 1))
+cores <- detectCores()
+plan(multisession, workers = if (is.na(cores)) 1L else max(1L, cores - 1L))
 
 cat("Fitting grouped-degree grid in parallel...\n")
 
